@@ -95,6 +95,7 @@ include_directories(
     include
     ${PCL_INCLUDE_DIRS}
     ${OpenCV_INCLUDE_DIRS}
+    /opt/ros/humble/include/
 )
 link_directories(
   ${PCL_LIBRARY_DIRS}

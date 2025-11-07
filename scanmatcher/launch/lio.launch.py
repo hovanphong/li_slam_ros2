@@ -16,36 +16,43 @@ def generate_launch_description():
 
     mapping = launch_ros.actions.Node(
         package='scanmatcher',
-        executable='scanmatcher_node',
+        executable='scanmatcher_node', # xu li khop quet lidar
         parameters=[mapping_param_dir],
-        remappings=[('/input_cloud','/cloud_deskewed')],
+        remappings=[
+	    ('/input_cloud', '/velodyne_points'),
+	    ('/imu/data', '/gpsimu_driver/imu_data')# co the dong nay bi du, co the xoa roi build lai
+	],
         output='screen'
         )
 
     graphbasedslam = launch_ros.actions.Node(
-        package='graph_based_slam',
-        executable='graph_based_slam_node',
+        package='graph_based_slam',  
+        executable='graph_based_slam_node',  # toi uu hoa ban do toan cuc
         parameters=[mapping_param_dir],
         output='screen'
         )
 
     tf = launch_ros.actions.Node(
         package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=['0','0','0','0','0','0','1','base_link','velodyne']
+        executable='static_transform_publisher',  # thiet lap khung quan he toa do TF, publish 1 bien doi toa do co dinh giua hai khung
+        arguments=['0','0','0','0','0','0','1','base_link','velodyne']   # base la khung cua robot, velod la khung cua cam bien lidar
         )
 
     imu_pre = launch_ros.actions.Node(
         package='scanmatcher',
-        executable='imu_preintegration',
-        remappings=[('/odometry','/odom')],
+        executable='imu_preintegration',  # Xu li du lieu IMU, node imu_preintegration phat data len topic odometry
+        remappings=[('/odometry','/odom'),
+        ('/imu/data', '/gpsimu_driver/imu_data')],
         parameters=[mapping_param_dir],
         output='screen'
         )
 
     img_pro = launch_ros.actions.Node(
         package='scanmatcher',
-        executable='image_projection',
+        executable='image_projection', # Chieu diem 3D tu lidar len anh
+        remappings=[
+        ('/input_cloud', '/velodyne_points')
+    ],
         parameters=[mapping_param_dir],
         output='screen'
         )
